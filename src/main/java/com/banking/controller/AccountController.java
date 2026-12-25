@@ -1,6 +1,8 @@
 
 package com.banking.controller;
 import com.banking.dto.AmountRequest;
+import com.banking.entity.BankTransaction;
+import com.banking.repository.TransactionRepository;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +16,14 @@ import com.banking.service.AccountService;
 public class AccountController {
 
     private final AccountService accountService;
+    private final TransactionRepository transactionRepository;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(
+            AccountService accountService,
+            TransactionRepository transactionRepository) {
+
         this.accountService = accountService;
+        this.transactionRepository = transactionRepository;
     }
 
     // Create Account
@@ -66,5 +73,15 @@ public class AccountController {
                 request.getAmount()
         );
     }
+
+	@GetMapping("/{accountNumber}/transactions")
+	public List<BankTransaction> getTransactionHistory(
+	        @PathVariable String accountNumber) {
+	
+	    return transactionRepository
+	            .findByAccount_AccountNumberOrderByTransactionDateDesc(
+	                    accountNumber);
+	}
+
 
 }

@@ -1,6 +1,10 @@
 
 package com.banking.service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import com.banking.entity.BankTransaction;
+import com.banking.entity.TransactionType;
+import com.banking.repository.TransactionRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -11,19 +15,46 @@ import com.banking.entity.Account;
 import com.banking.entity.Customer;
 import com.banking.repository.AccountRepository;
 import com.banking.repository.CustomerRepository;
+import com.banking.exception.ResourceNotFoundException;
+import com.banking.exception.InsufficientBalanceException;
 
 @Service
 public class AccountService {
 
     private final AccountRepository accountRepository;
     private final CustomerRepository customerRepository;
-
+    private final TransactionRepository transactionRepository;
+    
     public AccountService(
             AccountRepository accountRepository,
-            CustomerRepository customerRepository) {
+            CustomerRepository customerRepository,
+            TransactionRepository transactionRepository) {
 
         this.accountRepository = accountRepository;
         this.customerRepository = customerRepository;
+        this.transactionRepository = transactionRepository;
+    }
+    
+
+    private void saveTransaction(
+            Account account,
+            BigDecimal amount,
+            TransactionType type) {
+
+        BankTransaction transaction = new BankTransaction();
+
+        transaction.setTransactionReference(
+            "TXN" + java.util.UUID.randomUUID()
+                .toString().replace("-", "")
+                .substring(0, 12).toUpperCase()
+        );
+
+        transaction.setTransactionType(type);
+        transaction.setAmount(amount);
+        transaction.setTransactionDate(LocalDateTime.now());
+        transaction.setAccount(account);
+
+        transactionRepository.save(transaction);
     }
 
     // Create Bank Account
@@ -54,14 +85,13 @@ public class AccountService {
     }
 
     // Get Account By Account Number
+    
     public Account getAccountByNumber(String accountNumber) {
 
         return accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() ->
-                    new RuntimeException("Account not found"));
+                    new ResourceNotFoundException("Account not found"));
     }
-
-    // Deposit Money
     @Transactional
     public Account deposit(String accountNumber, BigDecimal amount) {
 
@@ -69,14 +99,15 @@ public class AccountService {
 
         Account account = getAccountByNumber(accountNumber);
 
-        BigDecimal newBalance = account.getBalance().add(amount);
+        account.setBalance(account.getBalance().add(amount));
 
-        account.setBalance(newBalance);
+        accountRepository.save(account);
 
-        return accountRepository.save(account);
+        saveTransaction(account, amount, TransactionType.DEPOSIT);
+
+        return account;
     }
 
-    // Withdraw Money
     @Transactional
     public Account withdraw(String accountNumber, BigDecimal amount) {
 
@@ -85,22 +116,27 @@ public class AccountService {
         Account account = getAccountByNumber(accountNumber);
 
         if (account.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient balance!");
+            throw new InsufficientBalanceException("Insufficient balance!");
         }
 
-        BigDecimal newBalance = account.getBalance().subtract(amount);
+        account.setBalance(account.getBalance().subtract(amount));
 
-        account.setBalance(newBalance);
+        accountRepository.save(account);
 
-        return accountRepository.save(account);
+        saveTransaction(account, amount, TransactionType.WITHDRAWAL);
+
+        return account;
     }
 
     // Validate Amount
     private void validateAmount(BigDecimal amount) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("Amount must be greater than zero!");
+            throw new IllegalArgumentException(
+                "Amount must be greater than zero!"
+            );
         }
     }
+    
 
 }
