@@ -138,5 +138,64 @@ public class AccountService {
         }
     }
     
+    @Transactional
+    public String transferMoney(
+            String fromAccountNumber,
+            String toAccountNumber,
+            BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                "Transfer amount must be greater than zero"
+            );
+        }
+
+        if (fromAccountNumber.equals(toAccountNumber)) {
+            throw new IllegalArgumentException(
+                "Source and destination accounts must be different"
+            );
+        }
+
+        // Lock accounts in consistent order to reduce deadlock risk
+        String firstNumber = fromAccountNumber.compareTo(toAccountNumber) < 0
+                ? fromAccountNumber : toAccountNumber;
+
+        String secondNumber = fromAccountNumber.compareTo(toAccountNumber) < 0
+                ? toAccountNumber : fromAccountNumber;
+
+        Account firstAccount = accountRepository
+                .findByAccountNumberForUpdate(firstNumber)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException("Account not found: " + firstNumber));
+
+        Account secondAccount = accountRepository
+                .findByAccountNumberForUpdate(secondNumber)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException("Account not found: " + secondNumber));
+
+        Account fromAccount = fromAccountNumber.equals(firstNumber)
+                ? firstAccount : secondAccount;
+
+        Account toAccount = toAccountNumber.equals(firstNumber)
+                ? firstAccount : secondAccount;
+
+        if (fromAccount.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientBalanceException(
+                "Insufficient balance for transfer"
+            );
+        }
+
+        fromAccount.setBalance(fromAccount.getBalance().subtract(amount));
+        toAccount.setBalance(toAccount.getBalance().add(amount));
+
+        accountRepository.save(fromAccount);
+        accountRepository.save(toAccount);
+
+        saveTransaction(fromAccount, amount, TransactionType.TRANSFER_OUT);
+        saveTransaction(toAccount, amount, TransactionType.TRANSFER_IN);
+
+        return "Money transferred successfully";
+    }
+    
 
 }

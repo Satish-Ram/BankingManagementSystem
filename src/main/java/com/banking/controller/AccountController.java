@@ -1,10 +1,15 @@
 
 package com.banking.controller;
 import com.banking.dto.AmountRequest;
+import com.banking.dto.TransferRequest;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import com.banking.entity.BankTransaction;
 import com.banking.repository.TransactionRepository;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.banking.dto.AccountRequest;
@@ -81,6 +86,19 @@ public class AccountController {
 	    return transactionRepository
 	            .findByAccount_AccountNumberOrderByTransactionDateDesc(
 	                    accountNumber);
+	}
+	
+	@PostMapping("/transfer")
+	public ResponseEntity<String> transferMoney(
+	        @Valid @RequestBody TransferRequest request) {
+
+	    String response = accountService.transferMoney(
+	            request.getFromAccountNumber(),
+	            request.getToAccountNumber(),
+	            request.getAmount()
+	    );
+
+	    return ResponseEntity.ok(response);
 	}
 
 

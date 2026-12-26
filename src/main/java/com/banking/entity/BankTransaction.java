@@ -1,6 +1,8 @@
 
 package com.banking.entity;
-
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Column;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -19,6 +21,7 @@ public class BankTransaction {
     private String transactionReference;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "transaction_type")
     private TransactionType transactionType;
 
     @Column(nullable = false, precision = 15, scale = 2)

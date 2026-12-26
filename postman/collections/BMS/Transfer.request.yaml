@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/accounts/transfer
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"fromAccountNumber\": \"ACC59D3725DAE82\",\r
+
+    \    \"toAccountNumber\": \"ACC4DCA62FF189C\",\r
+
+    \    \"amount\": 2000\r
+
+    }"
+order: 1000
