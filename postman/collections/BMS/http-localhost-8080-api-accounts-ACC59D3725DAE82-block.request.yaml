@@ -1,0 +1,9 @@
+$kind: http-request
+name: http://localhost:8080/api/accounts/ACC59D3725DAE82/block
+description: ""
+url: http://localhost:8080/api/accounts/ACC59D3725DAE82/block
+method: PUT
+body:
+  type: json
+  content: ""
+order: 2000

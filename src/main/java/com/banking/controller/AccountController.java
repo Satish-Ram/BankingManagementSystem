@@ -15,7 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import com.banking.dto.AccountRequest;
 import com.banking.entity.Account;
 import com.banking.service.AccountService;
-
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
@@ -99,6 +100,24 @@ public class AccountController {
 	    );
 
 	    return ResponseEntity.ok(response);
+	}
+	
+	@PutMapping("/{accountNumber}/block")
+	public ResponseEntity<String> blockAccount(
+	        @PathVariable String accountNumber) {
+
+	    return ResponseEntity.ok(
+	        accountService.blockAccount(accountNumber)
+	    );
+	}
+	
+	@PutMapping("/{accountNumber}/unblock")
+	public ResponseEntity<String> unblockAccount(
+	        @PathVariable String accountNumber) {
+
+	    return ResponseEntity.ok(
+	        accountService.unblockAccount(accountNumber)
+	    );
 	}
 
 

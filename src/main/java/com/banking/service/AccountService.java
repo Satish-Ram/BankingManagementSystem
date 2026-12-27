@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.banking.entity.Account;
+import com.banking.entity.AccountStatus;
 import com.banking.entity.Customer;
 import com.banking.repository.AccountRepository;
 import com.banking.repository.CustomerRepository;
@@ -98,6 +99,8 @@ public class AccountService {
         validateAmount(amount);
 
         Account account = getAccountByNumber(accountNumber);
+        
+        checkAccountActive(account);
 
         account.setBalance(account.getBalance().add(amount));
 
@@ -114,7 +117,8 @@ public class AccountService {
         validateAmount(amount);
 
         Account account = getAccountByNumber(accountNumber);
-
+        
+        checkAccountActive(account);
         if (account.getBalance().compareTo(amount) < 0) {
             throw new InsufficientBalanceException("Insufficient balance!");
         }
@@ -190,11 +194,51 @@ public class AccountService {
 
         accountRepository.save(fromAccount);
         accountRepository.save(toAccount);
+        
+        checkAccountActive(fromAccount);
+        checkAccountActive(toAccount);
 
         saveTransaction(fromAccount, amount, TransactionType.TRANSFER_OUT);
         saveTransaction(toAccount, amount, TransactionType.TRANSFER_IN);
 
         return "Money transferred successfully";
+    }
+    
+    private void checkAccountActive(Account account) {
+
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalArgumentException(
+                "Account is blocked. Transaction not allowed."
+            );
+        }
+    }
+    
+    public String blockAccount(String accountNumber) {
+
+        Account account = accountRepository
+                .findByAccountNumber(accountNumber)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException("Account not found"));
+
+        account.setStatus(AccountStatus.BLOCKED);
+
+        accountRepository.save(account);
+
+        return "Account blocked successfully";
+    }
+    
+    public String unblockAccount(String accountNumber) {
+
+        Account account = accountRepository
+                .findByAccountNumber(accountNumber)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException("Account not found"));
+
+        account.setStatus(AccountStatus.ACTIVE);
+
+        accountRepository.save(account);
+
+        return "Account activated successfully";
     }
     
 

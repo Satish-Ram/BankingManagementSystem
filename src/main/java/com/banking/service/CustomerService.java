@@ -1,5 +1,9 @@
 
 package com.banking.service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -39,5 +43,20 @@ public class CustomerService {
         return customerRepository.findById(id)
                 .orElseThrow(() ->
                     new RuntimeException("Customer not found with ID: " + id));
+    }
+    
+    public Page<Customer> getCustomersWithPagination(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        return customerRepository.findAll(pageable);
     }
 }

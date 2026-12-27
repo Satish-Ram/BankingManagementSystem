@@ -1,5 +1,8 @@
 
 package com.banking.controller;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -35,5 +38,19 @@ public class CustomerController {
     @GetMapping("/{id}")
     public Customer getCustomerById(@PathVariable Long id) {
         return customerService.getCustomerById(id);
+    }
+    
+    @GetMapping("/pagination")
+    public ResponseEntity<Page<Customer>> getCustomersWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        return ResponseEntity.ok(
+                customerService.getCustomersWithPagination(
+                        page, size, sortBy, direction
+                )
+        );
     }
 }
