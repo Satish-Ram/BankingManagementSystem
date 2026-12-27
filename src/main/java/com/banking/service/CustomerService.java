@@ -10,6 +10,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.banking.entity.Customer;
+import com.banking.exception.DuplicateResourceException;
 import com.banking.repository.CustomerRepository;
 
 @Service
@@ -25,8 +26,16 @@ public class CustomerService {
     // Register Customer
     public Customer registerCustomer(Customer customer) {
 
-        if (customerRepository.findByEmail(customer.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already registered!");
+        if (customerRepository.existsByEmail(customer.getEmail())) {
+            throw new DuplicateResourceException(
+                    "Email already registered"
+            );
+        }
+
+        if (customerRepository.existsByMobile(customer.getMobile())) {
+            throw new DuplicateResourceException(
+                    "Mobile number already registered"
+            );
         }
 
         return customerRepository.save(customer);
@@ -59,4 +68,6 @@ public class CustomerService {
 
         return customerRepository.findAll(pageable);
     }
+    
+    
 }

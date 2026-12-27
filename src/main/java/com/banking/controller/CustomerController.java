@@ -3,13 +3,19 @@ package com.banking.controller;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestParam;
-
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
 
+import com.banking.dto.CustomerRequest;
 import com.banking.entity.Customer;
 import com.banking.service.CustomerService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -24,8 +30,20 @@ public class CustomerController {
 
     // Register Customer
     @PostMapping
-    public Customer registerCustomer(@RequestBody Customer customer) {
-        return customerService.registerCustomer(customer);
+    public ResponseEntity<Customer> registerCustomer(
+            @Valid @RequestBody CustomerRequest request) {
+
+        Customer customer = new Customer();
+
+        customer.setName(request.getName());
+        customer.setEmail(request.getEmail());
+        customer.setMobile(request.getMobile());
+
+        Customer savedCustomer =
+                customerService.registerCustomer(customer);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(savedCustomer);
     }
 
     // Get All Customers

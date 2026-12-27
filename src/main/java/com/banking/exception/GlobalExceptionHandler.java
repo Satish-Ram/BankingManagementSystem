@@ -1,5 +1,10 @@
 
 package com.banking.exception;
+import java.util.stream.Collectors;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -7,7 +12,8 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.http.HttpStatus;
+import com.banking.exception.DuplicateResourceException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -61,5 +67,39 @@ public class GlobalExceptionHandler {
                     "error", "Internal Server Error",
                     "message", "Something went wrong"
                 ));
+    }
+    
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidationErrors(
+            MethodArgumentNotValidException ex) {
+
+        String message = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error ->
+                    error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining(", "));
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                400,
+                "Bad Request",
+                message
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
+    
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateResource(
+            DuplicateResourceException ex) {
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                409,
+                "Conflict",
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(response);
     }
 }

@@ -18,7 +18,8 @@ public class Customer {
     @Column(unique = true, nullable = false)
     private String email;
 
-    private String phone;
+    @Column(unique = true, nullable = false)
+    private String mobile;
 
     @OneToMany(mappedBy = "customer",
                cascade = CascadeType.ALL)
@@ -51,12 +52,12 @@ public class Customer {
         this.email = email;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getMobile() {
+        return mobile;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setMobile(String mobile) {
+        this.mobile = mobile;
     }
 
     public List<Account> getAccounts() {
