@@ -18,13 +18,17 @@ import com.banking.repository.AccountRepository;
 import com.banking.repository.CustomerRepository;
 import com.banking.exception.ResourceNotFoundException;
 import com.banking.exception.InsufficientBalanceException;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 public class AccountService {
 
     private final AccountRepository accountRepository;
     private final CustomerRepository customerRepository;
     private final TransactionRepository transactionRepository;
+    
+    private static final Logger log =
+            LoggerFactory.getLogger(AccountService.class);
     
     public AccountService(
             AccountRepository accountRepository,
@@ -107,6 +111,11 @@ public class AccountService {
         accountRepository.save(account);
 
         saveTransaction(account, amount, TransactionType.DEPOSIT);
+        
+        log.info("Deposit operation started");
+
+     
+        log.info("Deposit completed successfully");
 
         return account;
     }
@@ -128,6 +137,10 @@ public class AccountService {
         accountRepository.save(account);
 
         saveTransaction(account, amount, TransactionType.WITHDRAWAL);
+        
+        log.info("Withdrawal operation started");
+
+        log.info("Withdrawal completed successfully");
 
         return account;
     }
@@ -200,7 +213,11 @@ public class AccountService {
 
         saveTransaction(fromAccount, amount, TransactionType.TRANSFER_OUT);
         saveTransaction(toAccount, amount, TransactionType.TRANSFER_IN);
+        
+        log.info("Money transfer started");
 
+        log.info("Money transfer completed successfully");
+        
         return "Money transferred successfully";
     }
     

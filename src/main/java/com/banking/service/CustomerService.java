@@ -12,11 +12,15 @@ import org.springframework.stereotype.Service;
 import com.banking.entity.Customer;
 import com.banking.exception.DuplicateResourceException;
 import com.banking.repository.CustomerRepository;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    
+    private static final Logger log =
+            LoggerFactory.getLogger(CustomerService.class);
 
     // Constructor Injection
     public CustomerService(CustomerRepository customerRepository) {
@@ -37,6 +41,12 @@ public class CustomerService {
                     "Mobile number already registered"
             );
         }
+        
+        log.info("Customer registration started");
+
+        log.info("Saving new customer");
+
+        log.info("Customer registered successfully");
 
         return customerRepository.save(customer);
     }
