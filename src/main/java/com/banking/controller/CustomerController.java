@@ -38,9 +38,11 @@ public class CustomerController {
         customer.setName(request.getName());
         customer.setEmail(request.getEmail());
         customer.setMobile(request.getMobile());
-
+        customer.setPassword(request.getPassword());
         Customer savedCustomer =
                 customerService.registerCustomer(customer);
+        
+        
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedCustomer);

@@ -1,5 +1,7 @@
 
 package com.banking.service;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,9 @@ import org.slf4j.LoggerFactory;
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
     private static final Logger log =
             LoggerFactory.getLogger(CustomerService.class);
@@ -47,6 +52,10 @@ public class CustomerService {
         log.info("Saving new customer");
 
         log.info("Customer registered successfully");
+        
+        customer.setPassword(
+        	    passwordEncoder.encode(customer.getPassword())
+        	);
 
         return customerRepository.save(customer);
     }

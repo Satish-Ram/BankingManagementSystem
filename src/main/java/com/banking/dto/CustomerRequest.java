@@ -19,6 +19,10 @@ public class CustomerRequest {
     @Size(min = 10, max = 10,
           message = "Mobile number must contain 10 characters")
     private String mobile;
+    
+    @NotBlank(message = "Password is required")
+    @Size(min = 8, message = "Password must contain at least 8 characters")
+    private String password;
 
     public String getName() {
         return name;
@@ -43,4 +47,13 @@ public class CustomerRequest {
     public void setMobile(String mobile) {
         this.mobile = mobile;
     }
+
+	public String getPassword() {
+		return password;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
+	}
+    
 }
