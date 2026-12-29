@@ -17,12 +17,15 @@ import com.banking.entity.Customer;
 import com.banking.exception.DuplicateResourceException;
 import com.banking.exception.ResourceNotFoundException;
 import com.banking.repository.CustomerRepository;
+import com.banking.security.JwtService;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final JwtService jwtService;
     
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -31,9 +34,10 @@ public class CustomerService {
             LoggerFactory.getLogger(CustomerService.class);
 
     // Constructor Injection
-    public CustomerService(CustomerRepository customerRepository,PasswordEncoder passwordEncoder) {
+    public CustomerService(CustomerRepository customerRepository,PasswordEncoder passwordEncoder,JwtService jwtService) {
         this.customerRepository = customerRepository;
         this.passwordEncoder=passwordEncoder;
+        this.jwtService=jwtService;
     }
 
     public Customer registerCustomer(Customer customer) {
@@ -104,9 +108,14 @@ public class CustomerService {
                     "Invalid email or password");
         }
 
+        String token = jwtService.generateToken(
+                customer.getEmail()
+        );
+
         return new LoginResponse(
                 "Login successful",
-                customer.getEmail()
+                customer.getEmail(),
+                token
         );
     }
     
