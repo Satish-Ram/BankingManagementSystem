@@ -28,36 +28,31 @@ public class CustomerService {
             LoggerFactory.getLogger(CustomerService.class);
 
     // Constructor Injection
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(CustomerRepository customerRepository,PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
+        this.passwordEncoder=passwordEncoder;
     }
 
-    // Register Customer
     public Customer registerCustomer(Customer customer) {
 
-        if (customerRepository.existsByEmail(customer.getEmail())) {
-            throw new DuplicateResourceException(
-                    "Email already registered"
-            );
-        }
-
-        if (customerRepository.existsByMobile(customer.getMobile())) {
-            throw new DuplicateResourceException(
-                    "Mobile number already registered"
-            );
-        }
-        
         log.info("Customer registration started");
 
-        log.info("Saving new customer");
+        if (customer.getPassword() == null ||
+                customer.getPassword().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Password is required");
+        }
+
+        customer.setPassword(
+                passwordEncoder.encode(customer.getPassword())
+        );
+
+        Customer savedCustomer =
+                customerRepository.save(customer);
 
         log.info("Customer registered successfully");
-        
-        customer.setPassword(
-        	    passwordEncoder.encode(customer.getPassword())
-        	);
 
-        return customerRepository.save(customer);
+        return savedCustomer;
     }
 
     // Get All Customers
