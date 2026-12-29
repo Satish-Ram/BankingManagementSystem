@@ -11,8 +11,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.banking.dto.LoginRequest;
+import com.banking.dto.LoginResponse;
 import com.banking.entity.Customer;
 import com.banking.exception.DuplicateResourceException;
+import com.banking.exception.ResourceNotFoundException;
 import com.banking.repository.CustomerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,5 +86,28 @@ public class CustomerService {
         return customerRepository.findAll(pageable);
     }
     
+    public LoginResponse login(LoginRequest request) {
+
+        Customer customer = customerRepository
+                .findByEmail(request.getEmail())
+                .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                        "Invalid email or password"));
+
+        boolean passwordMatched = passwordEncoder.matches(
+                request.getPassword(),
+                customer.getPassword()
+        );
+
+        if (!passwordMatched) {
+            throw new IllegalArgumentException(
+                    "Invalid email or password");
+        }
+
+        return new LoginResponse(
+                "Login successful",
+                customer.getEmail()
+        );
+    }
     
 }

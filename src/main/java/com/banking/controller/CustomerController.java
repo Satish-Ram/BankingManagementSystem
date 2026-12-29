@@ -12,6 +12,8 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 import com.banking.dto.CustomerRequest;
+import com.banking.dto.LoginRequest;
+import com.banking.dto.LoginResponse;
 import com.banking.entity.Customer;
 import com.banking.service.CustomerService;
 
@@ -70,6 +72,15 @@ public class CustomerController {
                 customerService.getCustomersWithPagination(
                         page, size, sortBy, direction
                 )
+        );
+    }
+    
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        return ResponseEntity.ok(
+                customerService.login(request)
         );
     }
 }
